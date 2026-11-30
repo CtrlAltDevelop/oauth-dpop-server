@@ -106,7 +106,7 @@ def _basic_credentials(header: str) -> tuple[str, str] | None:
         return None
     try:
         decoded = base64.b64decode(value.strip(), validate=True).decode("utf-8")
-    except (ValueError, UnicodeDecodeError):
+    except ValueError, UnicodeDecodeError:
         raise OAuthError(
             "invalid_client", "malformed Basic credentials", status=401, headers=_BASIC_CHALLENGE
         ) from None

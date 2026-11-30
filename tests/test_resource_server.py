@@ -61,7 +61,7 @@ def call(
     url: str = ORDERS_URL,
     proof: str | None = None,
     scheme: str = "DPoP",
-) -> "TestResponse":
+) -> TestResponse:
     headers: dict[str, Any] = {}
     if token is not None:
         headers["HTTP_AUTHORIZATION"] = f"{scheme} {token}"
@@ -75,7 +75,7 @@ def call(
     return http.get(path, **headers)
 
 
-def _challenge(response: "TestResponse") -> str:
+def _challenge(response: TestResponse) -> str:
     assert response.status_code in {401, 403}, response.content
     challenge: str = response["WWW-Authenticate"]
     assert challenge.startswith("DPoP ")
@@ -235,7 +235,7 @@ def test_an_expired_proof_is_refused(
 # --- The token itself (RFC 9068 §4) -----------------------------------------
 
 
-def _with_matching_proof(client: HttpClient, token: str, key: ProofFactory) -> "TestResponse":
+def _with_matching_proof(client: HttpClient, token: str, key: ProofFactory) -> TestResponse:
     return call(client, token, key)
 
 

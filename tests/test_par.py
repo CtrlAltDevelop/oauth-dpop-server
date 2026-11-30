@@ -37,13 +37,13 @@ def _params(**overrides: str) -> dict[str, str]:
     return params
 
 
-def _push(http: HttpClient, form: dict[str, str], **headers: Any) -> "TestResponse":
+def _push(http: HttpClient, form: dict[str, str], **headers: Any) -> TestResponse:
     return http.post(
         "/oauth/par", urlencode(form), content_type="application/x-www-form-urlencoded", **headers
     )
 
 
-def _authorize(user: User, client_id: str, request_uri: str) -> "TestResponse":
+def _authorize(user: User, client_id: str, request_uri: str) -> TestResponse:
     browser = HttpClient()
     browser.force_login(user)
     response = browser.get("/oauth/authorize", {"client_id": client_id, "request_uri": request_uri})

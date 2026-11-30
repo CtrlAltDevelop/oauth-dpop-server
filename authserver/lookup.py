@@ -26,7 +26,7 @@ def find_access_token(token: str) -> AccessToken | None:
         decoded = jwt.decode(
             token, KeySet.import_key_set(published_jwks()), algorithms=[SIGNING_ALGORITHM]
         )
-    except (JoseError, ValueError):
+    except JoseError, ValueError:
         return None
     if decoded.header.get("typ") != ACCESS_TOKEN_TYP:
         return None

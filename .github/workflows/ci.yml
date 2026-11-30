@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
     with:
-      python-version: "3.14"
+      python-version: "3.15"
       # Exported from uv.lock with every dependency group, so mypy finds
       # django-stubs and pytest finds fakeredis. `make requirements` rebuilds it;
       # the `lockfile` job below fails if someone forgets.

@@ -56,7 +56,7 @@ def post_token(
     nonce: str | None = "current",
     proof: str | None = None,
     **headers: Any,
-) -> "TestResponse":
+) -> TestResponse:
     """POST to the token endpoint with a fresh proof carrying the current nonce.
 
     ``nonce="current"`` fetches the server's nonce directly, standing in for

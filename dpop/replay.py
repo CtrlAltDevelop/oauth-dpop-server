@@ -26,7 +26,7 @@ class RedisReplayCache:
     which two concurrent requests carrying the same proof could both pass.
     """
 
-    def __init__(self, redis: "Redis", namespace: str = "dpop:jti") -> None:
+    def __init__(self, redis: Redis, namespace: str = "dpop:jti") -> None:
         self._redis = redis
         self._namespace = namespace
 

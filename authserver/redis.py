@@ -3,10 +3,10 @@
 from django.conf import settings
 from redis import Redis
 
-_client: "Redis | None" = None
+_client: Redis | None = None
 
 
-def get_redis() -> "Redis":
+def get_redis() -> Redis:
     """One client per process; redis-py pools connections underneath it."""
     global _client
     if _client is None:
@@ -14,7 +14,7 @@ def get_redis() -> "Redis":
     return _client
 
 
-def use_redis(client: "Redis | None") -> None:
+def use_redis(client: Redis | None) -> None:
     """Replace the process's connection. The test suite points it at fakeredis."""
     global _client
     _client = client

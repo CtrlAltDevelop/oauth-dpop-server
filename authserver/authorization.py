@@ -63,7 +63,7 @@ class AuthorizationRequest:
         return asdict(self)
 
     @classmethod
-    def from_session_data(cls, data: dict[str, Any]) -> "AuthorizationRequest":
+    def from_session_data(cls, data: dict[str, Any]) -> AuthorizationRequest:
         return cls(**data)
 
 

@@ -25,7 +25,7 @@ def signer() -> ProofFactory:
 
 def _request(
     http: HttpClient, client: Client, secret: str, signer: ProofFactory, **form: str
-) -> "TestResponse":
+) -> TestResponse:
     return post_token(
         http,
         {"grant_type": "client_credentials", **form},

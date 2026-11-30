@@ -38,7 +38,7 @@ class NonceStore(Protocol):
 
 
 class RedisNonceStore:
-    def __init__(self, redis: "Redis", *, rotation: int, namespace: str = "dpop:nonce") -> None:
+    def __init__(self, redis: Redis, *, rotation: int, namespace: str = "dpop:nonce") -> None:
         self._redis = redis
         self._rotation = rotation
         self._current_key = f"{namespace}:current"

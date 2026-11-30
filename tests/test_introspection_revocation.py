@@ -49,7 +49,7 @@ def issued(
     return body
 
 
-def _post(http: HttpClient, path: str, form: dict[str, str], **headers: Any) -> "TestResponse":
+def _post(http: HttpClient, path: str, form: dict[str, str], **headers: Any) -> TestResponse:
     return http.post(
         path, urlencode(form), content_type="application/x-www-form-urlencoded", **headers
     )
@@ -201,7 +201,7 @@ def test_introspection_needs_a_token(
 # --- Revocation --------------------------------------------------------------
 
 
-def _revoke(http: HttpClient, client: Client, token: str) -> "TestResponse":
+def _revoke(http: HttpClient, client: Client, token: str) -> TestResponse:
     return _post(http, "/oauth/revoke", {"token": token, "client_id": client.client_id})
 
 

@@ -25,6 +25,8 @@ on every push.
 Django 5.2 or 6.1, Django Ninja, PostgreSQL, Redis and `joserfc`. There are no
 hand-rolled cryptographic primitives.
 
+**[Landing page →](https://ctrlaltdevelop.github.io/oauth-dpop-server/)**
+
 ## What it does
 
 - **Authorization Code with mandatory PKCE.** S256 only; `plain` is refused.

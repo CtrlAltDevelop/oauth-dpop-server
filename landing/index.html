@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>oauth-dpop-server — sender-constrained OAuth 2.1</title>
+<meta name="description" content="A standards-exact OAuth 2.1 authorization server whose every access token is sender-constrained with DPoP (RFC 9449)." />
+<meta name="theme-color" content="#05070a" />
+<meta property="og:title" content="oauth-dpop-server — sender-constrained OAuth 2.1" />
+<meta property="og:description" content="A standards-exact OAuth 2.1 authorization server whose every access token is sender-constrained with DPoP (RFC 9449)." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2305070a'/%3E%3Cpath d='M12 4l7 3.5v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5L12 4z' fill='none' stroke='%23ff8a3d' stroke-width='1.6'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg: #05070a;
+    --bg-2: #0b0f16;
+    --panel: #0e131c;
+    --border: #1c2433;
+    --text: #e8edf5;
+    --muted: #8a96a8;
+    --accent: #ff8a3d;
+    --accent-2: #35e0b3;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); scroll-behavior:smooth; }
+  a{ color:inherit; }
+  ::selection{ background: rgba(255,138,61,.35); }
+
+  #hero-canvas{
+    position:fixed; inset:0; z-index:0; display:block;
+    width:100%; height:100%;
+  }
+
+  .page{ position:relative; z-index:1; }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 28px;
+    background: linear-gradient(to bottom, rgba(5,7,10,.85), rgba(5,7,10,0));
+    backdrop-filter: blur(4px);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:.2px; }
+  .brand-mark{ width:10px; height:10px; border-radius:2px; background:var(--accent); box-shadow:0 0 14px var(--accent); }
+  nav .links{ display:flex; gap:24px; font-size:14px; color:var(--muted); }
+  nav .links a:hover{ color:var(--text); }
+  nav .cta{
+    font-size:13px; padding:8px 14px; border:1px solid var(--border); border-radius:6px;
+    color:var(--text); text-decoration:none; white-space:nowrap;
+  }
+  nav .cta:hover{ border-color:var(--accent); color:var(--accent); }
+  .nav-toggle{
+    display:none; width:36px; height:36px; border:1px solid var(--border); border-radius:6px;
+    background:rgba(255,255,255,.02); color:var(--text); align-items:center; justify-content:center; cursor:pointer;
+  }
+  .nav-sheet{
+    display:none; position:fixed; inset:64px 16px auto 16px; z-index:9; border:1px solid var(--border);
+    border-radius:12px; background:var(--bg-2); padding:10px; box-shadow:0 20px 50px -20px rgba(0,0,0,.6);
+  }
+  .nav-sheet.open{ display:block; }
+  .nav-sheet a{
+    display:block; padding:12px 10px; font-size:15px; color:var(--text); text-decoration:none; border-radius:8px;
+  }
+  .nav-sheet a:hover{ background:rgba(255,255,255,.04); }
+
+  .hero{
+    min-height: 100svh; display:flex; flex-direction:column; justify-content:center;
+    padding: 120px 28px 60px; max-width: 980px; margin: 0 auto;
+  }
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px; width:fit-content;
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--accent-2); border:1px solid rgba(53,224,179,.3); background:rgba(53,224,179,.06);
+    padding:6px 10px; border-radius:999px; margin-bottom:22px;
+  }
+  .kicker svg{ width:12px; height:12px; }
+  h1{
+    font-size: clamp(2.2rem, 5.6vw, 4.2rem); line-height:1.05; margin:0 0 20px; font-weight:700;
+    letter-spacing:-0.02em;
+  }
+  h1 .hl{ color:var(--accent); }
+  .sub{
+    font-size: clamp(1rem, 1.6vw, 1.25rem); color:var(--muted); max-width:640px; line-height:1.6; margin:0 0 34px;
+  }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:46px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:8px;
+    font-size:14px; font-weight:600; text-decoration:none; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{ background:var(--accent); color:#1a0e05; box-shadow: 0 0 0 1px rgba(255,138,61,.4), 0 8px 24px -8px rgba(255,138,61,.6); }
+  .btn-primary:hover{ transform:translateY(-1px); }
+  .btn-ghost{ border:1px solid var(--border); color:var(--text); background:rgba(255,255,255,.02); }
+  .btn-ghost:hover{ border-color:var(--text); }
+
+  .badges{ display:flex; gap:10px; flex-wrap:wrap; }
+  .badge{
+    font-family:var(--mono); font-size:11.5px; color:var(--muted); border:1px solid var(--border);
+    padding:5px 10px; border-radius:6px; background:rgba(255,255,255,.015);
+  }
+
+  section{ position:relative; padding: 90px 28px; max-width: 1080px; margin: 0 auto; }
+  .section-head{ max-width:640px; margin-bottom:48px; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 10px;
+  }
+  .section-head h2{ font-size: clamp(1.6rem, 3vw, 2.2rem); margin:0 0 14px; letter-spacing:-0.01em; }
+  .section-head p{ color:var(--muted); font-size:16px; line-height:1.65; margin:0; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1px;
+    background:var(--border); border:1px solid var(--border); border-radius:14px; overflow:hidden;
+  }
+  .card{
+    background:var(--panel); padding:26px 24px; transition:background .15s ease;
+  }
+  .card:hover{ background:#121826; }
+  .card .icon{
+    width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,138,61,.1); color:var(--accent); margin-bottom:16px; font-family:var(--mono); font-size:15px;
+  }
+  .card h3{ font-size:16px; margin:0 0 8px; }
+  .card p{ color:var(--muted); font-size:14px; line-height:1.6; margin:0; }
+
+  .flow{
+    border:1px solid var(--border); border-radius:14px; background:var(--panel); padding:8px;
+  }
+  .flow-row{
+    display:flex; gap:18px; align-items:flex-start; padding:18px 16px; border-radius:10px;
+  }
+  .flow-row:hover{ background:rgba(255,255,255,.02); }
+  .flow-num{
+    flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:12px; color:var(--bg); background:var(--accent-2); font-weight:700;
+  }
+  .flow-text b{ color:var(--text); }
+  .flow-text{ color:var(--muted); font-size:14.5px; line-height:1.6; padding-top:3px; }
+  .flow-text code{ font-family:var(--mono); color:var(--accent); background:rgba(255,138,61,.08); padding:1px 6px; border-radius:4px; font-size:13px; }
+
+  .code-block{
+    border:1px solid var(--border); border-radius:12px; background:#0a0e15; overflow:hidden;
+  }
+  .code-block .bar{
+    display:flex; align-items:center; gap:7px; padding:10px 14px; border-bottom:1px solid var(--border);
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; }
+  .code-block pre{
+    margin:0; padding:20px 22px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.7; color:#c7d2e1;
+  }
+  .code-block .cmt{ color:#5d6b82; }
+  .code-block .str{ color:var(--accent-2); }
+  .code-block .kw{ color:var(--accent); }
+
+  .stack{ display:flex; flex-wrap:wrap; gap:10px; }
+  .stack span{
+    font-family:var(--mono); font-size:13px; padding:8px 14px; border-radius:8px; border:1px solid var(--border);
+    color:var(--muted); background:rgba(255,255,255,.015);
+  }
+
+  footer{
+    padding: 50px 28px 70px; text-align:center; color:var(--muted); font-size:13px; border-top:1px solid var(--border);
+    margin-top: 40px;
+  }
+  footer a{ color:var(--text); text-decoration:none; border-bottom:1px solid var(--border); }
+  footer a:hover{ border-color:var(--accent); color:var(--accent); }
+
+  @media (max-width: 640px){
+    nav .links{ display:none; }
+    .nav-toggle{ display:flex; }
+    section{ padding:60px 20px; }
+  }
+
+  .compare{
+    display:grid; grid-template-columns: 1fr 1fr; gap:1px; background:var(--border);
+    border:1px solid var(--border); border-radius:14px; overflow:hidden;
+  }
+  .compare .col{ background:var(--panel); padding:28px 26px; }
+  .compare .col.bad h3{ color:#ff6b6b; }
+  .compare .col.good h3{ color:var(--accent-2); }
+  .compare h3{ margin:0 0 18px; font-size:15px; font-family:var(--mono); letter-spacing:.02em; }
+  .compare ul{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:14px; }
+  .compare li{ display:flex; gap:10px; font-size:14.5px; color:var(--muted); line-height:1.55; }
+  .compare li .mark{ flex:none; font-family:var(--mono); font-size:13px; margin-top:1px; }
+  .compare .bad .mark{ color:#ff6b6b; }
+  .compare .good .mark{ color:var(--accent-2); }
+  @media (max-width: 720px){ .compare{ grid-template-columns:1fr; } }
+
+  .arch{ display:grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items:center; gap:10px; }
+  .arch .node{
+    border:1px solid var(--border); border-radius:12px; background:var(--panel); padding:22px 18px;
+    text-align:center; position:relative; height:100%;
+  }
+  .arch .node .tag{ font-family:var(--mono); font-size:11px; color:var(--accent-2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; display:block; }
+  .arch .node h4{ margin:0 0 8px; font-size:15px; }
+  .arch .node p{ margin:0; font-size:13px; color:var(--muted); line-height:1.5; }
+  .arch .arrow{ display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:20px; }
+  @media (max-width: 860px){
+    .arch{ grid-template-columns:1fr; }
+    .arch .arrow{ transform:rotate(90deg); padding:4px 0; }
+  }
+</style>
+</head>
+<body>
+<canvas id="hero-canvas"></canvas>
+
+<div class="page">
+  <nav>
+    <div class="brand"><span class="brand-mark"></span> oauth-dpop-server</div>
+    <div class="links">
+      <a href="#why">Why DPoP</a>
+      <a href="#what-it-does">What it does</a>
+      <a href="#flow">DPoP flow</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#quickstart">Quickstart</a>
+    </div>
+    <a class="cta" href="https://github.com/CtrlAltDevelop/oauth-dpop-server" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navSheet">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </nav>
+  <div class="nav-sheet" id="navSheet">
+    <a href="#why">Why DPoP</a>
+    <a href="#what-it-does">What it does</a>
+    <a href="#flow">DPoP flow</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+
+  <section class="hero">
+    <span class="kicker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+      RFC 9449 · DPoP everywhere
+    </span>
+    <h1>Stolen tokens<br/>should be <span class="hl">worthless.</span></h1>
+    <p class="sub">
+      A small, standards-exact OAuth 2.1 authorization server whose every access token is
+      sender-constrained with DPoP. A token lifted from a log, a proxy, or a browser
+      extension is inert without the private key it's bound to.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#quickstart">Get started</a>
+      <a class="btn btn-ghost" href="https://github.com/CtrlAltDevelop/oauth-dpop-server" target="_blank" rel="noopener">View source</a>
+    </div>
+    <div class="badges">
+      <span class="badge">Python 3.12+</span>
+      <span class="badge">Django 5.2 / 6.1</span>
+      <span class="badge">PostgreSQL 16</span>
+      <span class="badge">Redis 7</span>
+      <span class="badge">RFC 9449 DPoP</span>
+      <span class="badge">AGPL-3.0</span>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="section-head">
+      <p class="eyebrow">Why DPoP</p>
+      <h2>A bearer token trusts whoever holds it. DPoP doesn't.</h2>
+      <p>Plain OAuth access tokens are bearer tokens — anyone who has the string can use it. RFC 9449 binds the token to a private key that never leaves the client.</p>
+    </div>
+    <div class="compare">
+      <div class="col bad">
+        <h3>Bearer tokens</h3>
+        <ul>
+          <li><span class="mark">✕</span> A token copied from a log or a misconfigured proxy works anywhere, for anyone.</li>
+          <li><span class="mark">✕</span> XSS or a malicious dependency that reads memory can exfiltrate a token and replay it off-device.</li>
+          <li><span class="mark">✕</span> Revoking access means waiting out the token's lifetime or invalidating it server-side.</li>
+          <li><span class="mark">✕</span> The resource server has no way to tell the legitimate client from the thief.</li>
+        </ul>
+      </div>
+      <div class="col good">
+        <h3>DPoP-bound tokens</h3>
+        <ul>
+          <li><span class="mark">✓</span> Every token carries <code>cnf.jkt</code> — the thumbprint of a key pair generated on-device.</li>
+          <li><span class="mark">✓</span> Using it requires a fresh signed proof; a copied token without the private key is inert.</li>
+          <li><span class="mark">✓</span> A replayed proof is caught by the <code>jti</code> cache before it ever reaches application logic.</li>
+          <li><span class="mark">✓</span> Resource servers verify possession on every request, not just at issuance.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="what-it-does">
+    <div class="section-head">
+      <p class="eyebrow">What it does</p>
+      <h2>Every grant, every token, sender-constrained.</h2>
+      <p>No hand-rolled cryptographic primitives — Django Ninja, PostgreSQL, Redis and <code>joserfc</code> do the heavy lifting.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="icon">01</div><h3>Authorization Code + PKCE</h3><p>S256 only — <code>plain</code> is refused. Redirect URIs match exactly. Login and consent are server-rendered, CSRF- and frame-protected.</p></div>
+      <div class="card"><div class="icon">02</div><h3>Client Credentials</h3><p>Built for service-to-service calls, with the same constant-time secret checks as every other grant.</p></div>
+      <div class="card"><div class="icon">03</div><h3>Rotated refresh tokens</h3><p>Opaque, hashed at rest, rotated on every use. Reuse of a stale token revokes the whole family.</p></div>
+      <div class="card"><div class="icon">04</div><h3>DPoP, fully</h3><p>The whole RFC 9449 §4.3 checklist: <code>jti</code> replay cache, server nonces, <code>cnf.jkt</code> binding, <code>dpop_jkt</code> code binding, and <code>token_type: DPoP</code>.</p></div>
+      <div class="card"><div class="icon">05</div><h3>RFC 9068 JWTs</h3><p>ES256-signed access tokens, keys rotating through pending → active → retired, several live at once in the JWKS.</p></div>
+      <div class="card"><div class="icon">06</div><h3>Metadata &amp; lifecycle</h3><p>RFC 8414 metadata, RFC 7662 introspection, RFC 7009 revocation, and RFC 9126 pushed authorization requests.</p></div>
+      <div class="card"><div class="icon">07</div><h3>ninja_dpop</h3><p>A reusable Django Ninja auth class for resource servers — validates the token, the proof and <code>ath</code>, with RFC-shaped <code>WWW-Authenticate</code> errors.</p></div>
+      <div class="card"><div class="icon">08</div><h3>Hardened by default</h3><p>Rate limiting on <code>/token</code>, constant-time comparisons everywhere, and error descriptions that never say which check failed.</p></div>
+    </div>
+  </section>
+
+  <section id="flow">
+    <div class="section-head">
+      <p class="eyebrow">The DPoP flow</p>
+      <h2>A stolen token fails at the proof step.</h2>
+      <p>The client's private key never leaves the device. The server only ever sees a proof it can verify.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-row"><div class="flow-num">1</div><div class="flow-text">Client generates an ES256 key pair once and sends <code>POST /oauth/token</code> with a DPoP proof <code>{htm, htu, iat, jti}</code>.</div></div>
+      <div class="flow-row"><div class="flow-num">2</div><div class="flow-text">Server has no current nonce for this client yet → <code>400 use_dpop_nonce</code> with a fresh <code>DPoP-Nonce</code>.</div></div>
+      <div class="flow-row"><div class="flow-num">3</div><div class="flow-text">Client retries with the nonce embedded in a new proof.</div></div>
+      <div class="flow-row"><div class="flow-num">4</div><div class="flow-text">Server verifies <code>typ</code>, <code>alg</code>, that the <code>jwk</code> is public, the signature, <code>htm</code>/<code>htu</code>, the <code>iat</code> window, and the nonce — then records <code>jti</code> in Redis to block replay.</div></div>
+      <div class="flow-row"><div class="flow-num">5</div><div class="flow-text">Client receives <b>200</b> with an access token whose <code>cnf.jkt</code> is the RFC 7638 thumbprint of its public key, plus <code>token_type: DPoP</code> and a refresh token.</div></div>
+      <div class="flow-row"><div class="flow-num">6</div><div class="flow-text">Client calls the resource server with <code>Authorization: DPoP &lt;token&gt;</code> and a fresh proof whose <code>ath</code> is <code>SHA-256(token)</code>.</div></div>
+      <div class="flow-row"><div class="flow-num">7</div><div class="flow-text">Resource server (<code>ninja_dpop</code>) checks the token against the JWKS, then checks the proof's key against <code>cnf.jkt</code>, its <code>ath</code>, and its <code>htm</code>/<code>htu</code> — and also guards against replay.</div></div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="section-head">
+      <p class="eyebrow">Architecture</p>
+      <h2>Four pieces, one proof format.</h2>
+      <p>The authorization server and the resource server never need to share code — only the same JWKS and the same proof rules.</p>
+    </div>
+    <div class="arch">
+      <div class="node">
+        <span class="tag">Client</span>
+        <h4>dpop_client</h4>
+        <p>Generates an ES256 key pair once and signs a fresh proof for every request.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="tag">Django + Ninja</span>
+        <h4>Authorization server</h4>
+        <p>Issues codes, tokens and nonces; rotates signing keys through pending → active → retired.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="tag">Redis</span>
+        <h4>Nonce &amp; replay cache</h4>
+        <p>Short-lived <code>jti</code> entries make every proof usable exactly once.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="tag">ninja_dpop</span>
+        <h4>Resource server</h4>
+        <p>Verifies the JWT, the proof and <code>ath</code> before any route handler runs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="section-head">
+      <p class="eyebrow">Quickstart</p>
+      <h2>Up and running in two commands.</h2>
+    </div>
+    <div class="code-block">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
+      <pre><span class="cmt"># with Docker</span>
+docker compose up --build -d
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py create_client <span class="str">"My service"</span> \
+    --grant client_credentials --scope orders:read --scope orders:write
+
+<span class="cmt"># or locally, with uv and a Redis on localhost:6379</span>
+make install
+make run               <span class="cmt"># migrations, then runserver on :8000 (SQLite)</span></pre>
+    </div>
+    <div class="section-head" style="margin-top:46px;">
+      <p class="eyebrow">Built with</p>
+    </div>
+    <div class="stack">
+      <span>Django</span><span>Django Ninja</span><span>joserfc</span><span>PostgreSQL</span><span>Redis</span><span>Docker Compose</span>
+    </div>
+  </section>
+
+  <footer>
+    <p style="margin:0 0 18px;">
+      Server-side counterpart of
+      <a href="https://github.com/CtrlAltDevelop/dpop_client" target="_blank" rel="noopener">dpop_client</a>,
+      the Dart package that signs DPoP proofs — CI runs it against this server on every push.
+    </p>
+    <p style="margin:0; display:flex; gap:18px; flex-wrap:wrap; justify-content:center;">
+      <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+      <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a>
+      <a href="https://github.com/CtrlAltDevelop/oauth-dpop-server/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc9449" target="_blank" rel="noopener">RFC 9449</a>
+    </p>
+  </footer>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const canvas = document.getElementById("hero-canvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 9);
+
+// Everything orbital lives in one group, laid out clear of the headline
+// column instead of fighting it for attention. Smaller / further out of
+// the way on narrow screens, where the text column takes the full width.
+const rig = new THREE.Group();
+scene.add(rig);
+function layoutRig() {
+  const w = window.innerWidth;
+  if (w < 640) { rig.position.set(1.3, -3.6, 0); rig.scale.setScalar(0.52); }
+  else if (w < 860) { rig.position.set(1.8, -1, 0); rig.scale.setScalar(0.8); }
+  else { rig.position.set(3, 0, 0); rig.scale.setScalar(1); }
+}
+layoutRig();
+
+// Central "key" — an icosahedron standing in for the client's ES256 key pair
+const coreGeo = new THREE.IcosahedronGeometry(1.35, 1);
+const coreMat = new THREE.MeshStandardMaterial({
+  color: 0xff8a3d, emissive: 0x7a2e00, roughness: 0.25, metalness: 0.6, wireframe: false,
+});
+const core = new THREE.Mesh(coreGeo, coreMat);
+rig.add(core);
+
+const wireGeo = new THREE.IcosahedronGeometry(1.62, 1);
+const wireMat = new THREE.MeshBasicMaterial({ color: 0xffbf8f, wireframe: true, transparent: true, opacity: 0.25 });
+rig.add(new THREE.Mesh(wireGeo, wireMat));
+
+// Orbiting "proofs" — small sender-constrained tokens circling the key
+const PROOF_COUNT = 22;
+const proofsGroup = new THREE.Group();
+const proofData = [];
+const proofGeo = new THREE.OctahedronGeometry(0.11, 0);
+const proofMat = new THREE.MeshStandardMaterial({ color: 0x35e0b3, emissive: 0x0c4536, roughness: 0.4, metalness: 0.3 });
+
+for (let i = 0; i < PROOF_COUNT; i++) {
+  const mesh = new THREE.Mesh(proofGeo, proofMat);
+  const radius = 2.6 + Math.random() * 2.2;
+  const speed = 0.08 + Math.random() * 0.18;
+  const tilt = Math.random() * Math.PI;
+  const offset = Math.random() * Math.PI * 2;
+  mesh.position.set(Math.cos(offset) * radius, Math.sin(offset * 0.7 + tilt) * 1.1, Math.sin(offset) * radius);
+  proofData.push({ mesh, radius, speed, tilt, offset });
+  proofsGroup.add(mesh);
+}
+rig.add(proofsGroup);
+
+// Faint starfield
+const starGeo = new THREE.BufferGeometry();
+const STAR_COUNT = 400;
+const starPos = new Float32Array(STAR_COUNT * 3);
+for (let i = 0; i < STAR_COUNT; i++) {
+  starPos[i * 3] = (Math.random() - 0.5) * 40;
+  starPos[i * 3 + 1] = (Math.random() - 0.5) * 40;
+  starPos[i * 3 + 2] = (Math.random() - 0.5) * 40 - 5;
+}
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({ color: 0x3a4658, size: 0.03 });
+scene.add(new THREE.Points(starGeo, starMat));
+
+scene.add(new THREE.AmbientLight(0x2a3042, 1.2));
+const key1 = new THREE.PointLight(0xff8a3d, 60, 20);
+key1.position.set(4, 3, 4);
+scene.add(key1);
+const key2 = new THREE.PointLight(0x35e0b3, 35, 20);
+key2.position.set(-4, -2, 3);
+scene.add(key2);
+
+let mouseX = 0, mouseY = 0;
+window.addEventListener("pointermove", (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  layoutRig();
+});
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  if (!reduceMotion) {
+    core.rotation.y = t * 0.25;
+    core.rotation.x = t * 0.12;
+
+    proofData.forEach(({ mesh, radius, speed, tilt, offset }) => {
+      const angle = t * speed + offset;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      const y = Math.sin(angle * 0.7 + tilt) * 1.1;
+      mesh.position.set(x, y, z);
+      mesh.rotation.x = angle * 2;
+      mesh.rotation.y = angle * 1.3;
+    });
+    proofsGroup.rotation.y = t * 0.05;
+
+    camera.position.x += (mouseX * 1.2 - camera.position.x) * 0.03;
+    camera.position.y += (-mouseY * 0.8 - camera.position.y) * 0.03;
+    camera.lookAt(0, 0, 0);
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+
+<script>
+  const navToggle = document.getElementById("navToggle");
+  const navSheet = document.getElementById("navSheet");
+  navToggle.addEventListener("click", () => {
+    const open = navSheet.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(open));
+  });
+  navSheet.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+    navSheet.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+  }));
+</script>
+</body>
+</html>

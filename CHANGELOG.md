@@ -6,11 +6,6 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
-
-- GitHub Pages deploys from `main` after merge, avoiding environment-protection
-  failures on pull requests.
-
 ## [0.3.2] - 2026-12-02
 
 ### Changed
@@ -19,6 +14,11 @@ uses [Semantic Versioning](https://semver.org/).
   v1.2.0.
 - CI runs only on pull requests targeting `main`.
 - Dart interop now requires Dart 3.14.
+
+### Fixed
+
+- GitHub Pages deploys from `main` after merge, avoiding environment-protection
+  failures on pull requests.
 
 ## [0.3.1] - 2026-11-30
 

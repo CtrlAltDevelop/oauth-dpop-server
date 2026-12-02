@@ -4,7 +4,7 @@ description: >-
 publish_to: none
 
 environment:
-  sdk: ^3.12.0
+  sdk: ^3.14.0
 
 dependencies:
   # The client under test, from a sibling checkout. CI checks it out next to

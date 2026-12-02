@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- GitHub Pages deploys from `main` after merge, avoiding environment-protection
+  failures on pull requests.
+
 ## [0.3.2] - 2026-12-02
 
 ### Changed

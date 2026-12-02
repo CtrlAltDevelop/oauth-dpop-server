@@ -1,7 +1,8 @@
 name: Deploy landing page to GitHub Pages
 
 on:
-  pull_request:
+  # The protected github-pages environment rejects pull request refs.
+  push:
     branches: [main]
     paths:
       - 'landing/**'

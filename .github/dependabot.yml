@@ -4,6 +4,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
     groups:
@@ -15,6 +16,7 @@ updates:
   # `make requirements` on the branch — deliberately: that is the review step.
   - package-ecosystem: uv
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
     groups:
@@ -23,10 +25,12 @@ updates:
 
   - package-ecosystem: docker
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
 
   - package-ecosystem: pub
     directory: /interop/dart
+    target-branch: develop
     schedule:
       interval: weekly

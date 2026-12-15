@@ -3,6 +3,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    assignees:
+      - CtrlAltDevelop
     directory: "/"
     target-branch: develop
     schedule:
@@ -15,6 +17,8 @@ updates:
   # requirements.txt, so its PRs fail the `lockfile` CI job until someone runs
   # `make requirements` on the branch — deliberately: that is the review step.
   - package-ecosystem: uv
+    assignees:
+      - CtrlAltDevelop
     directory: "/"
     target-branch: develop
     schedule:
@@ -24,12 +28,16 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: docker
+    assignees:
+      - CtrlAltDevelop
     directory: "/"
     target-branch: develop
     schedule:
       interval: weekly
 
   - package-ecosystem: pub
+    assignees:
+      - CtrlAltDevelop
     directory: /interop/dart
     target-branch: develop
     schedule:

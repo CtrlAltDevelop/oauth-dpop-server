@@ -1,6 +1,6 @@
 # oauth-dpop-server
 
-[![CI](https://github.com/CtrlAltDevelop/oauth-dpop-server/actions/workflows/ci.yml/badge.svg)](https://github.com/CtrlAltDevelop/oauth-dpop-server/actions/workflows/ci.yml)
+[![CI](https://github.com/CtrlAltDevelop/oauth-dpop-server/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/CtrlAltDevelop/oauth-dpop-server/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/CtrlAltDevelop/oauth-dpop-server)](https://github.com/CtrlAltDevelop/oauth-dpop-server/releases)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Django](https://img.shields.io/badge/django-5.2%20%7C%206.1-green)
@@ -25,7 +25,7 @@ on every push.
 Django 5.2 or 6.1, Django Ninja, PostgreSQL, Redis and `joserfc`. There are no
 hand-rolled cryptographic primitives.
 
-**[Landing page →](https://ctrlaltdevelop.github.io/oauth-dpop-server/)**
+**[Landing page →](https://ctrlaltdev.me/oauth-dpop-server/)**
 
 ## What it does
 

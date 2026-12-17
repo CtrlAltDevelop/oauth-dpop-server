@@ -7,6 +7,8 @@ the user instead (``UntrustedRedirect``). Everything after that is reported
 to the client by redirect (``AuthorizationError``).
 """
 
+from __future__ import annotations
+
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any

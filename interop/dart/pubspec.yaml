@@ -4,11 +4,11 @@ description: >-
 publish_to: none
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.14.3
 
 dependencies:
   # The client under test, from a sibling checkout. CI checks it out next to
   # this repository; locally it is expected at ../dpop_client as well.
   dpop_client:
     path: ../../../dpop_client
-  http: ^1.5.0
+  http: ^1.7.0
